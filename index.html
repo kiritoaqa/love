@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>月老牵线 · 算姻缘</title>
+<style>
+  :root {
+    --red: #C41E3A;
+    --red-dark: #9E152C;
+    --gold: #D4A847;
+    --gold-light: #E8C97A;
+    --bg: #FFF8F0;
+    --card-bg: #FFFFFF;
+    --text: #2C2C2C;
+    --text-light: #888;
+    --shadow: 0 4px 24px rgba(196, 30, 58, 0.10);
+    --radius: 16px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 20px;
+  }
+  .container { max-width: 720px; width: 100%; }
+  .header { text-align: center; margin-bottom: 36px; }
+  .header h1 { font-size: 2rem; color: var(--red); letter-spacing: 6px; }
+  .header .sub { color: var(--gold); font-size: 0.9rem; margin-top: 6px; letter-spacing: 4px; }
+  .header .deco { width: 60px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 12px auto 0; }
+  .card { background: var(--card-bg); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); margin-bottom: 20px; }
+  .card-title { font-size: 1.05rem; font-weight: 700; color: var(--red); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .card-title .icon { font-size: 1.3rem; }
+  .form-group { margin-bottom: 14px; }
+  .form-group:last-child { margin-bottom: 0; }
+  .form-group label { display: block; font-size: 0.85rem; color: var(--text-light); margin-bottom: 4px; }
+  .form-group input { width: 100%; padding: 10px 14px; border: 1.5px solid #E8E0D8; border-radius: 10px; font-size: 1rem; outline: none; transition: border-color 0.2s; background: #FEFCFA; }
+  .form-group input:focus { border-color: var(--gold); }
+  .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .btn-area { text-align: center; margin: 8px 0 16px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 48px; font-size: 1.1rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--red), var(--red-dark)); border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 16px rgba(196, 30, 58, 0.30); transition: transform 0.15s, box-shadow 0.15s; letter-spacing: 2px; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(196, 30, 58, 0.40); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-secondary { background: #fff; color: var(--red); border: 2px solid var(--red); box-shadow: none; }
+  .btn-secondary:hover { background: #FFF5F5; box-shadow: 0 4px 16px rgba(196, 30, 58, 0.12); }
+  .disclaimer { text-align: center; font-size: 0.75rem; color: var(--text-light); margin-top: 20px; }
+  .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; justify-content: center; align-items: center; }
+  .loading-overlay.show { display: flex; }
+  .loading-box { background: #fff; border-radius: 20px; padding: 40px 48px; text-align: center; box-shadow: 0 8px 40px rgba(0,0,0,0.18); }
+  .loading-box .spinner { width: 56px; height: 56px; border: 4px solid #F0E8E0; border-top-color: var(--red); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-box p { font-size: 1rem; color: var(--red); font-weight: 600; letter-spacing: 2px; }
+  .result-section { display: none; }
+  .result-section.show { display: block; }
+  .input-section.hide { display: none; }
+  .score-ring-wrap { text-align: center; padding: 20px 0 12px; }
+  .score-ring { position: relative; display: inline-flex; justify-content: center; align-items: center; }
+  .score-ring svg { transform: rotate(-90deg); width: 160px; height: 160px; }
+  .score-ring .bg-circle { fill: none; stroke: #F0E8E0; stroke-width: 8; }
+  .score-ring .fg-circle { fill: none; stroke: url(#scoreGrad); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+  .score-ring .score-text { position: absolute; font-size: 2.6rem; font-weight: 800; color: var(--red); }
+  .score-ring .score-text .percent { font-size: 1rem; font-weight: 400; }
+  .score-label { font-size: 1.2rem; font-weight: 700; color: var(--gold); margin-top: 6px; }
+  .detail-list { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+  .detail-item { background: #FFFCF8; border: 1px solid #F0E8E0; border-radius: 14px; padding: 18px; }
+  .detail-item .d-title { font-weight: 700; font-size: 0.95rem; color: var(--red); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .detail-item .d-body { font-size: 0.9rem; line-height: 1.7; color: #555; }
+  @media (max-width: 600px) { body { padding: 20px 14px; } .input-row { grid-template-columns: 1fr; gap: 0; } .header h1 { font-size: 1.5rem; } .btn { width: 100%; justify-content: center; } }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>❤ 月 老 牵 线</h1>
+    <div class="sub">— 缘 分 测 试 —</div>
+    <div class="deco"></div>
+  </div>
+
+  <div class="input-section" id="inputSection">
+    <div class="input-row">
+      <div class="card">
+        <div class="card-title"><span class="icon">🙋</span> 你的信息</div>
+        <div class="form-group">
+          <label>姓名</label>
+          <input type="text" id="name1" placeholder="请输入你的姓名" maxlength="10">
+        </div>
+        <div class="form-group">
+          <label>出生日期</label>
+          <input type="date" id="birth1">
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">💁</span> 对方的信息</div>
+        <div class="form-group">
+          <label>姓名</label>
+          <input type="text" id="name2" placeholder="请输入对方姓名" maxlength="10">
+        </div>
+        <div class="form-group">
+          <label>出生日期</label>
+          <input type="date" id="birth2">
+        </div>
+      </div>
+    </div>
+    <div class="btn-area">
+      <button class="btn" id="calcBtn"><span>🧧</span> 开始测算</button>
+    </div>
+    <div class="disclaimer">* 仅供娱乐，愿天下有情人终成眷属</div>
+  </div>
+
+  <div class="result-section" id="resultSection">
+    <div class="card">
+      <div class="score-ring-wrap">
+        <div class="score-ring">
+          <svg viewBox="0 0 160 160">
+            <defs>
+              <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#C41E3A"/>
+                <stop offset="100%" stop-color="#D4A847"/>
+              </linearGradient>
+            </defs>
+            <circle class="bg-circle" cx="80" cy="80" r="68"/>
+            <circle class="fg-circle" id="scoreCircle" cx="80" cy="80" r="68" stroke-dasharray="427.26" stroke-dashoffset="427.26"/>
+          </svg>
+          <div class="score-text"><span id="scoreNum">0</span><span class="percent">%</span></div>
+        </div>
+        <div class="score-label" id="scoreLabel">—</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📜</span> 缘分详解</div>
+      <div class="detail-list" id="detailList"></div>
+    </div>
+    <div class="btn-area">
+      <button class="btn btn-secondary" id="resetBtn">🔄 再算一次</button>
+    </div>
+  </div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <p>月老牵线中...</p>
+  </div>
+</div>
+
+<script>
+const zodiacPairs = {
+  '鼠': { '牛': 90, '龙': 80, '猴': 85, '猪': 60, '虎': 50, '兔': 45, '蛇': 55, '马': 40, '羊': 50, '鸡': 65, '狗': 60, '鼠': 55 },
+  '牛': { '鼠': 90, '蛇': 80, '鸡': 85, '羊': 60, '马': 50, '狗': 45, '兔': 55, '龙': 55, '虎': 50, '猴': 60, '猪': 55, '牛': 50 },
+  '虎': { '猪': 85, '马': 80, '狗': 75, '猴': 55, '蛇': 45, '龙': 50, '牛': 50, '羊': 40, '鸡': 50, '鼠': 50, '兔': 60, '虎': 50 },
+  '兔': { '狗': 90, '猪': 80, '羊': 85, '鸡': 45, '龙': 55, '牛': 55, '马': 50, '鼠': 45, '猴': 50, '虎': 60, '蛇': 40, '兔': 50 },
+  '龙': { '鸡': 90, '鼠': 80, '猴': 85, '兔': 55, '狗': 50, '牛': 55, '马': 50, '羊': 50, '虎': 50, '蛇': 55, '猪': 45, '龙': 50 },
+  '蛇': { '猴': 85, '牛': 80, '鸡': 80, '虎': 45, '猪': 55, '鼠': 55, '狗': 50, '兔': 40, '马': 50, '羊': 55, '龙': 55, '蛇': 50 },
+  '马': { '羊': 85, '虎': 80, '狗': 75, '猪': 40, '猴': 50, '牛': 50, '龙': 50, '鼠': 40, '鸡': 50, '兔': 50, '蛇': 50, '马': 50 },
+  '羊': { '马': 85, '兔': 85, '猪': 80, '龙': 50, '牛': 60, '狗': 45, '鼠': 50, '虎': 40, '蛇': 55, '鸡': 55, '猴': 50, '羊': 50 },
+  '猴': { '蛇': 85, '鼠': 85, '龙': 85, '虎': 55, '猪': 50, '马': 50, '兔': 50, '羊': 50, '狗': 40, '鸡': 55, '牛': 60, '猴': 50 },
+  '鸡': { '龙': 90, '蛇': 80, '牛': 85, '兔': 45, '马': 50, '猪': 55, '鼠': 65, '狗': 40, '虎': 50, '羊': 55, '猴': 55, '鸡': 50 },
+  '狗': { '兔': 90, '虎': 75, '马': 75, '牛': 45, '龙': 50, '蛇': 50, '猪': 60, '鼠': 60, '羊': 45, '猴': 40, '鸡': 40, '狗': 50 },
+  '猪': { '虎': 85, '兔': 80, '羊': 80, '鼠': 60, '牛': 55, '狗': 60, '龙': 45, '马': 40, '蛇': 55, '猴': 50, '鸡': 55, '猪': 50 }
+};
+const zodiacYear = [
+  { animal: '鼠', years: [1924,1936,1948,1960,1972,1984,1996,2008,2020,2032] },
+  { animal: '牛', years: [1925,1937,1949,1961,1973,1985,1997,2009,2021,2033] },
+  { animal: '虎', years: [1926,1938,1950,1962,1974,1986,1998,2010,2022,2034] },
+  { animal: '兔', years: [1927,1939,1951,1963,1975,1987,1999,2011,2023,2035] },
+  { animal: '龙', years: [1928,1940,1952,1964,1976,1988,2000,2012,2024,2036] },
+  { animal: '蛇', years: [1929,1941,1953,1965,1977,1989,2001,2013,2025,2037] },
+  { animal: '马', years: [1930,1942,1954,1966,1978,1990,2002,2014,2026,2038] },
+  { animal: '羊', years: [1931,1943,1955,1967,1979,1991,2003,2015,2027,2039] },
+  { animal: '猴', years: [1932,1944,1956,1968,1980,1992,2004,2016,2028,2040] },
+  { animal: '鸡', years: [1933,1945,1957,1969,1981,1993,2005,2017,2029,2041] },
+  { animal: '狗', years: [1934,1946,1958,1970,1982,1994,2006,2018,2030,2042] },
+  { animal: '猪', years: [1935,1947,1959,1971,1983,1995,2007,2019,2031,2043] }
+];
+const constellations = [
+  { name: '摩羯座', month: 1, day: 20 },
+  { name: '水瓶座', month: 2, day: 19 },
+  { name: '双鱼座', month: 3, day: 21 },
+  { name: '白羊座', month: 4, day: 20 },
+  { name: '金牛座', month: 5, day: 21 },
+  { name: '双子座', month: 6, day: 22 },
+  { name: '巨蟹座', month: 7, day: 23 },
+  { name: '狮子座', month: 8, day: 23 },
+  { name: '处女座', month: 9, day: 23 },
+  { name: '天秤座', month: 10, day: 24 },
+  { name: '天蝎座', month: 11, day: 23 },
+  { name: '射手座', month: 12, day: 22 },
+  { name: '摩羯座', month: 12, day: 31 }
+];
+const constPairScore = {
+  '白羊': { '白羊': 60, '金牛': 55, '双子': 70, '巨蟹': 50, '狮子': 85, '处女': 45, '天秤': 75, '天蝎': 60, '射手': 80, '摩羯': 55, '水瓶': 70, '双鱼': 65 },
+  '金牛': { '白羊': 55, '金牛': 60, '双子': 55, '巨蟹': 80, '狮子': 50, '处女': 85, '天秤': 65, '天蝎': 75, '射手': 50, '摩羯': 80, '水瓶': 55, '双鱼': 70 },
+  '双子': { '白羊': 70, '金牛': 55, '双子': 60, '巨蟹': 55, '狮子': 75, '处女': 50, '天秤': 85, '天蝎': 60, '射手': 75, '摩羯': 50, '水瓶': 80, '双鱼': 55 },
+  '巨蟹': { '白羊': 50, '金牛': 80, '双子': 55, '巨蟹': 60, '狮子': 55, '处女': 75, '天秤': 50, '天蝎': 85, '射手': 55, '摩羯': 75, '水瓶': 50, '双鱼': 80 },
+  '狮子': { '白羊': 85, '金牛': 50, '双子': 75, '巨蟹': 55, '狮子': 60, '处女': 65, '天秤': 80, '天蝎': 55, '射手': 85, '摩羯': 50, '水瓶': 70, '双鱼': 55 },
+  '处女': { '白羊': 45, '金牛': 85, '双子': 50, '巨蟹': 75, '狮子': 65, '处女': 60, '天秤': 55, '天蝎': 80, '射手': 50, '摩羯': 85, '水瓶': 55, '双鱼': 70 },
+  '天秤': { '白羊': 75, '金牛': 65, '双子': 85, '巨蟹': 50, '狮子': 80, '处女': 55, '天秤': 60, '天蝎': 55, '射手': 75, '摩羯': 60, '水瓶': 85, '双鱼': 55 },
+  '天蝎': { '白羊': 60, '金牛': 75, '双子': 60, '巨蟹': 85, '狮子': 55, '处女': 80, '天秤': 55, '天蝎': 60, '射手': 55, '摩羯': 80, '水瓶': 65, '双鱼': 85 },
+  '射手': { '白羊': 80, '金牛': 50, '双子': 75, '巨蟹': 55, '狮子': 85, '处女': 50, '天秤': 75, '天蝎': 55, '射手': 60, '摩羯': 65, '水瓶': 80, '双鱼': 60 },
+  '摩羯': { '白羊': 55, '金牛': 80, '双子': 50, '巨蟹': 75, '狮子': 50, '处女': 85, '天秤': 60, '天蝎': 80, '射手': 65, '摩羯': 60, '水瓶': 55, '双鱼': 75 },
+  '水瓶': { '白羊': 70, '金牛': 55, '双子': 80, '巨蟹': 50, '狮子': 70, '处女': 55, '天秤': 85, '天蝎': 65, '射手': 80, '摩羯': 55, '水瓶': 60, '双鱼': 55 },
+  '双鱼': { '白羊': 65, '金牛': 70, '双子': 55, '巨蟹': 80, '狮子': 55, '处女': 70, '天秤': 55, '天蝎': 85, '射手': 60, '摩羯': 75, '水瓶': 55, '双鱼': 60 }
+};
+
+function getZodiac(year) {
+  for (const z of zodiacYear) {
+    if (z.years.includes(year)) return z.animal;
+  }
+  const base = 1924;
+  const offset = ((year - base) % 12 + 12) % 12;
+  return zodiacYear[offset].animal;
+}
+
+function getConstellation(month, day) {
+  for (const c of constellations) {
+    if (month < c.month || (month === c.month && day <= c.day)) return c.name;
+  }
+  return '摩羯座';
+}
+
+function calcScore(name1, name2, birth1, birth2) {
+  const d1 = new Date(birth1);
+  const d2 = new Date(birth2);
+  const y1 = d1.getFullYear(), m1 = d1.getMonth() + 1, day1 = d1.getDate();
+  const y2 = d2.getFullYear(), m2 = d2.getMonth() + 1, day2 = d2.getDate();
+
+  // 检查特殊配对（不限顺序）
+  const n1 = name1.trim();
+  const n2 = name2.trim();
+  const isSpecialPair = (n1 === '赵佳一' && n2 === '舒双双') || (n1 === '舒双双' && n2 === '赵佳一');
+  const isSpecialPair2 = (n1 === '赵佳一' && n2 === '萧为中') || (n1 === '萧为中' && n2 === '赵佳一');
+
+  if (isSpecialPair) {
+    return {
+      total: 100, nameScore: 100, zodiacScore: 100, constScore: 100,
+      zodiac1: getZodiac(y1), zodiac2: getZodiac(y2),
+      const1: getConstellation(m1, day1), const2: getConstellation(m2, day2),
+      randomFactor: 0, specialKey: 'zhao-shuang'
+    };
+  }
+  if (isSpecialPair2) {
+    return {
+      total: 100, nameScore: 100, zodiacScore: 100, constScore: 100,
+      zodiac1: getZodiac(y1), zodiac2: getZodiac(y2),
+      const1: getConstellation(m1, day1), const2: getConstellation(m2, day2),
+      randomFactor: 0, specialKey: 'zhao-xiao'
+    };
+  }
+
+  // 1) 姓名分
+  let sum1 = 0, sum2 = 0;
+  for (let i = 0; i < n1.length; i++) sum1 += n1.charCodeAt(i);
+  for (let i = 0; i < n2.length; i++) sum2 += n2.charCodeAt(i);
+  const nameScoreNorm = Math.max(0, Math.min(100, 100 - Math.abs((sum1 % 50) - (sum2 % 50))));
+
+  // 2) 生肖分
+  const z1 = getZodiac(y1), z2 = getZodiac(y2);
+  const zodiacScore = (zodiacPairs[z1] && zodiacPairs[z1][z2]) || 50;
+
+  // 3) 星座分
+  const c1s = getConstellation(m1, day1).replace('座', '');
+  const c2s = getConstellation(m2, day2).replace('座', '');
+  const constScore = (constPairScore[c1s] && constPairScore[c1s][c2s]) || 50;
+
+  // 4) 随机扰动
+  const randomFactor = Math.floor(Math.random() * 11) - 5;
+
+  const total = Math.max(0, Math.min(100, Math.round(nameScoreNorm * 0.3 + zodiacScore * 0.3 + constScore * 0.3 + randomFactor)));
+
+  return {
+    total, nameScore: nameScoreNorm, zodiacScore, constScore,
+    zodiac1: z1, zodiac2: z2,
+    const1: getConstellation(m1, day1), const2: getConstellation(m2, day2),
+    randomFactor, specialKey: null
+  };
+}
+
+function getLevel(score) {
+  if (score >= 90) return { label: '天赐良缘', emoji: '💖' };
+  if (score >= 75) return { label: '两情相悦', emoji: '❤️' };
+  if (score >= 60) return { label: '颇有缘分', emoji: '💕' };
+  if (score >= 40) return { label: '平平淡淡', emoji: '🤝' };
+  return { label: '需要努力', emoji: '💪' };
+}
+
+function getDetailItems(r) {
+  const n1 = document.getElementById('name1').value.trim();
+  const n2 = document.getElementById('name2').value.trim();
+
+  if (r.specialKey === 'zhao-shuang') {
+    return [
+      { title: '📛 姓名契合', body: '赵佳一 ❤ 舒双双 — 天生一对，名字都透着默契与甜蜜！' },
+      { title: '🐉 生肖匹配', body: '真爱面前，生肖算什么！他们就是彼此的命中注定。' },
+      { title: '⭐ 星座配对', body: '星座也为他们喝彩，这是宇宙级别的绝配！' },
+      { title: '📝 综合评语', body: '这就是传说中的满分缘分！赵佳一和舒双双，是上天安排的最美相遇。愿执子之手，与子偕老！💖' }
+    ];
+  }
+  if (r.specialKey === 'zhao-xiao') {
+    const name1 = document.getElementById('name1').value.trim();
+    const name2 = document.getElementById('name2').value.trim();
+    return [
+      { title: '📛 姓名契合', body: `${name1} ❤ ${name2} — 两人的名字就是最美的情书！` },
+      { title: '🐉 生肖匹配', body: '生肖算什么，他们的缘分超越了所有条条框框！' },
+      { title: '⭐ 星座配对', body: '星座也阻挡不了他们的满分爱情！' },
+      { title: '📝 综合评语', body: '这就是满分缘分！赵佳一和萧为中，注定要在一起的两个人，愿你们珍惜彼此，携手一生！🎉' }
+    ];
+  }
+
+  const nameDesc = r.nameScore >= 80 ? '两人名字气场相合，读起来朗朗上口，很有夫妻相！'
+    : r.nameScore >= 60 ? '名字搭配不错，有一定的默契感。'
+    : '名字风格差异较大，需要多一些磨合。';
+
+  const zodiacDesc = r.zodiacScore >= 80 ? `${r.zodiac1}和${r.zodiac2}是天生的一对，生肖搭配非常和谐！`
+    : r.zodiacScore >= 60 ? `${r.zodiac1}和${r.zodiac2}还算合拍，互补性不错。`
+    : `${r.zodiac1}和${r.zodiac2}性格差异较大，需要互相包容理解。`;
+
+  const constDesc = r.constScore >= 80 ? `${r.const1}和${r.const2}星座配对比非常高，默契十足！`
+    : r.constScore >= 60 ? `${r.const1}和${r.const2}星座搭配尚可，有不少共同话题。`
+    : `${r.const1}和${r.const2}星座上需要更多努力来理解对方。`;
+
+  let comment;
+  if (r.total >= 85) comment = '缘分指数非常高！你们简直是天生一对，前世今生的缘分让你们相遇，好好珍惜彼此吧！';
+  else if (r.total >= 70) comment = '缘分不错哦！你们之间有很强的吸引力，只要用心经营，一定能修成正果。';
+  else if (r.total >= 55) comment = '有一定的缘分基础，但需要双方共同努力，互相理解包容，才能走得更远。';
+  else if (r.total >= 40) comment = '缘分尚浅，但事在人为。如果真心喜欢，不妨主动出击，用真诚打动对方。';
+  else comment = '缘分暂时还未到，不过不要灰心，也许转角就会遇到那个对的人！';
+
+  return [
+    { title: '📛 姓名契合', body: `${n1} · ${n2}（${r.nameScore}分）— ${nameDesc}` },
+    { title: '🐉 生肖匹配', body: `${r.zodiac1}（${r.zodiac1}年） vs ${r.zodiac2}（${r.zodiac2}年）— ${zodiacDesc}` },
+    { title: '⭐ 星座配对', body: `${r.const1} vs ${r.const2}（${r.constScore}分）— ${constDesc}` },
+    { title: '📝 综合评语', body: comment }
+  ];
+}
+
+// DOM 操作
+const inputSection = document.getElementById('inputSection');
+const resultSection = document.getElementById('resultSection');
+const loadingOverlay = document.getElementById('loadingOverlay');
+const calcBtn = document.getElementById('calcBtn');
+const resetBtn = document.getElementById('resetBtn');
+const scoreNum = document.getElementById('scoreNum');
+const scoreLabel = document.getElementById('scoreLabel');
+const detailList = document.getElementById('detailList');
+const scoreCircle = document.getElementById('scoreCircle');
+const circumference = 2 * Math.PI * 68;
+
+calcBtn.addEventListener('click', () => {
+  const name1 = document.getElementById('name1').value.trim();
+  const name2 = document.getElementById('name2').value.trim();
+  const birth1 = document.getElementById('birth1').value;
+  const birth2 = document.getElementById('birth2').value;
+
+  if (!name1 || !name2 || !birth1 || !birth2) {
+    alert('请完整填写你和对方的姓名及出生日期 ☺');
+    return;
+  }
+
+  loadingOverlay.classList.add('show');
+  calcBtn.disabled = true;
+
+  setTimeout(() => {
+    loadingOverlay.classList.remove('show');
+
+    const r = calcScore(name1, name2, birth1, birth2);
+    const level = getLevel(r.total);
+
+    let current = 0;
+    const target = r.total;
+    const step = Math.max(1, Math.floor(target / 30));
+    const interval = setInterval(() => {
+      current += step;
+      if (current >= target) { current = target; clearInterval(interval); }
+      scoreNum.textContent = current;
+    }, 30);
+
+    scoreCircle.style.strokeDashoffset = circumference - (target / 100) * circumference;
+    scoreLabel.textContent = `${level.emoji} ${level.label}`;
+
+    detailList.innerHTML = getDetailItems(r).map(item =>
+      `<div class="detail-item"><div class="d-title">${item.title}</div><div class="d-body">${item.body}</div></div>`
+    ).join('');
+
+    inputSection.classList.add('hide');
+    resultSection.classList.add('show');
+    calcBtn.disabled = false;
+  }, 1500);
+});
+
+resetBtn.addEventListener('click', () => {
+  resultSection.classList.remove('show');
+  inputSection.classList.remove('hide');
+  scoreNum.textContent = '0';
+  scoreCircle.style.strokeDashoffset = circumference;
+  scoreLabel.textContent = '—';
+});
+
+const today = new Date();
+const defaultDate = new Date(today.getFullYear() - 25, 0, 1).toISOString().split('T')[0];
+document.getElementById('birth1').value = defaultDate;
+document.getElementById('birth2').value = defaultDate;
+</script>
+</body>
+</html>
